@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --red:#d7262e; --red-dark:#a81b22; --red-soft:#fdecec;
+    --ink:#1f1f1f; --muted:#6b6b6b; --line:#e6e1dc; --bg:#faf7f4; --card:#ffffff;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+  header{background:var(--red);color:#fff;padding:28px 16px 32px;text-align:center}
+  header .brand{font-size:13px;letter-spacing:.2em;opacity:.9}
+  header h1{margin:6px 0 0;font-size:22px;line-height:1.4}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:-18px 0 20px;padding:18px 18px 14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.06);position:relative}
+  .info .date{font-weight:700;font-size:18px;color:var(--red-dark)}
+  .info ul{margin:8px 0 0;padding:0;list-style:none}
+  .info li{padding:4px 0;border-top:1px dashed var(--line);font-size:14px}
+  .info li:first-child{border-top:none}
+  .deadline{margin-top:10px;background:var(--red-soft);color:var(--red-dark);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .q label.t{display:block;font-weight:700;margin-bottom:8px}
+  .req{display:inline-block;background:var(--red);color:#fff;font-size:11px;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+  input[type=text],select{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--red)}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
+  .opt input{accent-color:var(--red);width:18px;height:18px;margin:0}
+  .opt:has(input:checked){border-color:var(--red);background:var(--red-soft);font-weight:700}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .hidden{display:none}
+  button{width:100%;font-size:17px;font-weight:700;color:#fff;background:var(--red);border:none;border-radius:12px;padding:16px;margin-top:8px;cursor:pointer}
+  button:disabled{background:#c9c4bf;cursor:default}
+  .err{color:var(--red-dark);font-size:14px;margin-top:10px;min-height:1em}
+  .done{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 20px;text-align:center}
+  .done .big{font-size:20px;font-weight:700;color:var(--red-dark);margin-bottom:6px}
+  .done .sum{text-align:left;margin:16px auto 0;max-width:340px;font-size:14px;background:var(--bg);border-radius:10px;padding:12px 14px}
+  .link{background:none;color:var(--red-dark);text-decoration:underline;font-weight:400;font-size:14px;padding:8px;margin-top:12px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">&amp;Y</div>
+  <h1 id="title"></h1>
+</header>
+<div class="wrap">
+  <div class="info">
+    <div class="date" id="evDate"></div>
+    <ul>
+      <li id="evTraining"></li>
+      <li id="evPlace"></li>
+      <li id="evParty"></li>
+    </ul>
+    <div class="deadline hidden" id="evDeadline"></div>
+  </div>
+
+  <form id="f" novalidate>
+    <div class="q">
+      <label class="t" for="name">お名前<span class="req">必須</span></label>
+      <input type="text" id="name" autocomplete="name" placeholder="例）山田 花子">
+      <div class="hint">前に答えた方は、同じチーム・同じお名前で送ると内容が上書きされます</div>
+    </div>
+    <div class="q">
+      <label class="t" for="team">チーム<span class="req">必須</span></label>
+      <select id="team"><option value="">選んでください</option></select>
+    </div>
+    <div class="q">
+      <label class="t">研修会（10:00〜19:00）<span class="req">必須</span></label>
+      <div class="opts" id="training"></div>
+    </div>
+    <div class="q">
+      <label class="t">懇親会（20:00〜22:00・参加費無料）<span class="req">必須</span></label>
+      <div class="opts" id="party"></div>
+    </div>
+    <div class="q" id="stayBox">
+      <label class="t">宿泊<span class="req">必須</span></label>
+      <div class="opts" id="stay"></div>
+    </div>
+    <button type="submit" id="btn">送信する</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div class="done hidden" id="done">
+    <div class="big">送信しました</div>
+    <div id="doneMsg">ご回答ありがとうございます。</div>
+    <div class="sum" id="doneSum"></div>
+    <button type="button" class="link" id="again">回答を修正する</button>
+  </div>
+
+  <footer>&amp;Y 新年AP研修会</footer>
+</div>
+
+<script type="application/json" id="cfg"><?!= cfg ?></script>
+<script>
+  // チーム一覧などの設定は GAS（Code.gs の CONFIG）から渡される。ファイルを直接開いたときは案内だけ出す
+  var CFG = null;
+  try { CFG = JSON.parse(document.getElementById('cfg').textContent); } catch (e) {}
+  if (!CFG) {
+    document.body.innerHTML = '<div style="max-width:420px;margin:60px auto;padding:0 16px;text-align:center;line-height:1.8">' +
+      '<p style="font-weight:700;font-size:18px">このファイルだけでは表示できません</p>' +
+      '<p>チームの一覧などは、GASで公開したフォームのURL（https://script.google.com/macros/s/…/exec）から開いたときに表示されます。</p></div>';
+    throw new Error('CFG not provided');
+  }
+  var DRAFT_KEY = 'ap-shinnen-2027-draft';
+
+  function $(id){ return document.getElementById(id); }
+  function text(id, v){ $(id).textContent = v; }
+
+  text('title', CFG.title);
+  text('evDate', CFG.event.date);
+  text('evTraining', CFG.event.training);
+  text('evPlace', '会場：' + CFG.event.trainingPlace);
+  text('evParty', CFG.event.party);
+  if (CFG.event.deadline) { text('evDeadline', '回答の締切：' + CFG.event.deadline); $('evDeadline').classList.remove('hidden'); }
+
+  CFG.teams.forEach(function(t){
+    var o = document.createElement('option'); o.value = t; o.textContent = t; $('team').appendChild(o);
+  });
+
+  function radios(boxId, name, list){
+    list.forEach(function(v){
+      var l = document.createElement('label'); l.className = 'opt';
+      var i = document.createElement('input'); i.type = 'radio'; i.name = name; i.value = v;
+      var s = document.createElement('span'); s.textContent = v;
+      l.appendChild(i); l.appendChild(s); $(boxId).appendChild(l);
+    });
+  }
+  radios('training', 'training', CFG.choices.training);
+  radios('party', 'party', CFG.choices.party);
+  radios('stay', 'stay', CFG.choices.stay);
+
+  function val(name){ var c = document.querySelector('input[name="'+name+'"]:checked'); return c ? c.value : ''; }
+  function setVal(name, v){ var c = document.querySelector('input[name="'+name+'"][value="'+v+'"]'); if (c) c.checked = true; }
+
+  function bothNo(){ return val('training') === '参加しない' && val('party') === '参加しない'; }
+  function refreshStay(){ $('stayBox').classList.toggle('hidden', bothNo()); }
+
+  function collect(){
+    return { name: $('name').value.trim(), team: $('team').value, training: val('training'), party: val('party'), stay: bothNo() ? '' : val('stay') };
+  }
+  function saveDraft(){ try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch(e){} }
+  function loadDraft(){
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (!d) return;
+      $('name').value = d.name || ''; $('team').value = d.team || '';
+      setVal('training', d.training); setVal('party', d.party); setVal('stay', d.stay);
+    } catch(e){}
+  }
+
+  $('f').addEventListener('change', function(){ refreshStay(); saveDraft(); });
+  $('name').addEventListener('input', saveDraft);
+  loadDraft(); refreshStay();
+
+  function check(d){
+    if (!d.name) return 'お名前を入力してください';
+    if (!d.team) return 'チームを選んでください';
+    if (!d.training) return '研修会の参加を選んでください';
+    if (!d.party) return '懇親会の参加を選んでください';
+    if (!bothNo() && !d.stay) return '宿泊の有無を選んでください';
+    return '';
+  }
+
+  $('f').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var d = collect(), msg = check(d);
+    text('err', msg); if (msg) return;
+    $('btn').disabled = true; $('btn').textContent = '送信中…';
+    google.script.run
+      .withSuccessHandler(function(res){
+        $('f').classList.add('hidden'); $('done').classList.remove('hidden');
+        text('doneMsg', res && res.updated ? '前の回答を上書きしました。' : 'ご回答ありがとうございます。');
+        $('doneSum').innerHTML = '';
+        [['お名前', d.name], ['チーム', d.team], ['研修会', d.training], ['懇親会', d.party], ['宿泊', bothNo() ? '－' : d.stay]]
+          .forEach(function(p){ var div = document.createElement('div'); div.textContent = p[0] + '：' + p[1]; $('doneSum').appendChild(div); });
+        $('btn').disabled = false; $('btn').textContent = '送信する';
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(function(e){
+        text('err', (e && e.message) ? e.message : '送信できませんでした。時間をおいてもう一度お試しください');
+        $('btn').disabled = false; $('btn').textContent = '送信する';
+      })
+      .submit(d);
+  });
+
+  $('again').addEventListener('click', function(){
+    $('done').classList.add('hidden'); $('f').classList.remove('hidden'); window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>
