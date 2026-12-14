@@ -100,14 +100,23 @@
 
 <script type="application/json" id="cfg"><?!= cfg ?></script>
 <script>
-  // チーム一覧などの設定は GAS（Code.gs の CONFIG）から渡される。ファイルを直接開いたときは案内だけ出す
+  // 本番の設定は GAS（Code.gs の CONFIG）から渡される。
+  // このファイルを直接開いたときだけ、下の見本の設定でプレビュー表示する（送信はできない）
+  var PREVIEW = false;
   var CFG = null;
   try { CFG = JSON.parse(document.getElementById('cfg').textContent); } catch (e) {}
   if (!CFG) {
-    document.body.innerHTML = '<div style="max-width:420px;margin:60px auto;padding:0 16px;text-align:center;line-height:1.8">' +
-      '<p style="font-weight:700;font-size:18px">このファイルだけでは表示できません</p>' +
-      '<p>チームの一覧などは、GASで公開したフォームのURL（https://script.google.com/macros/s/…/exec）から開いたときに表示されます。</p></div>';
-    throw new Error('CFG not provided');
+    PREVIEW = true;
+    CFG = {
+      title: '2027年 新年AP研修会 参加フォーム',
+      event: { date: '2027年1月23日（土）', training: '研修会 10:00〜19:00', trainingPlace: '&Y名古屋オフィス（住所は別途ご連絡します）', party: '懇親会 20:00〜22:00（参加費無料）', deadline: '' },
+      teams: ['チームけいた', 'チームあかり', 'チームみき', 'チームれお', 'チームこうたろう', 'チームまなと', 'チームはやと', 'チームなかじま', 'チームえり'],
+      choices: { training: ['参加する', '参加しない'], party: ['参加する', '参加しない'], stay: ['宿泊が必要', '宿泊は不要'] }
+    };
+    var bar = document.createElement('div');
+    bar.style.cssText = 'background:#fff4cc;color:#6b5200;font-size:13px;text-align:center;padding:8px 12px';
+    bar.textContent = 'プレビュー表示です（送信はできません）。回答は公開URLから行ってください';
+    document.body.insertBefore(bar, document.body.firstChild);
   }
   var DRAFT_KEY = 'ap-shinnen-2027-draft';
 
@@ -172,6 +181,10 @@
     ev.preventDefault();
     var d = collect(), msg = check(d);
     text('err', msg); if (msg) return;
+    if (PREVIEW || !(window.google && google.script && google.script.run)) {
+      text('err', 'プレビューでは送信できません。公開URLから回答してください');
+      return;
+    }
     $('btn').disabled = true; $('btn').textContent = '送信中…';
     google.script.run
       .withSuccessHandler(function(res){
