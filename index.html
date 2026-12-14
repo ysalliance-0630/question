@@ -98,10 +98,10 @@
   <footer>&amp;Y 新年AP研修会</footer>
 </div>
 
-<script src="config.js"></script>
 <script>
-  // チーム一覧などの設定は GAS（Code.gs の CONFIG）から受け取る。config.js の endpoint が空のあいだはテストモード
-  var ENDPOINT = (window.SURVEY_CONFIG && window.SURVEY_CONFIG.endpoint) || '';
+  // 送信先（GASのウェブアプリのURL）。ここを空にするとテストモード（送っても保存されない）
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzXZJ_JhfKUSIL0WzyBjdxgA949wjhThfF-nlGnJ65RfHzPFJ2-WWKPslfkMuvuDt5S/exec';
+  // チーム一覧などの設定は GAS（Code.gs の CONFIG）から受け取る
   var PREVIEW = !ENDPOINT;
   var SAMPLE_CFG = {
     title: '2027年 新年AP研修会 参加フォーム',
@@ -194,7 +194,7 @@ function start(CFG){
     ev.preventDefault();
     var d = collect(), msg = check(d);
     text('err', msg); if (msg) return;
-    if (PREVIEW) { text('err', 'テストモードのため保存されません（config.js に送信先が未設定）'); return; }
+    if (PREVIEW) { text('err', 'テストモードのため保存されません（送信先が未設定）'); return; }
     $('btn').disabled = true; $('btn').textContent = '送信中…';
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
       .then(function(r){ return r.json(); })
